@@ -1,0 +1,16 @@
+// Add inside the `binds { ... }` block of ~/.config/niri/config.kdl
+// and `spawn-at-startup "qs" "-c" "mzm-shell"` at top level.
+
+Mod+Space              { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "search"; }
+Super+Super_L          { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "toggleStart"; }
+Mod+A                  { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "toggleQuick"; }
+Mod+N                  { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "toggleCenter"; }
+Mod+Shift+N            { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "toggleDnd"; }
+Mod+Shift+T            { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "toggleTheme"; }
+Mod+Escape             { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "lock"; }
+
+XF86AudioRaiseVolume   allow-when-locked=true { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "volumeUp"; }
+XF86AudioLowerVolume   allow-when-locked=true { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "volumeDown"; }
+XF86AudioMute          allow-when-locked=true { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "volumeMute"; }
+XF86MonBrightnessUp    allow-when-locked=true { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "brightnessUp"; }
+XF86MonBrightnessDown  allow-when-locked=true { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "brightnessDown"; }
