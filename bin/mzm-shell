@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# mzm-shell launcher — starts the shell with your icon theme applied.
+#
+#   mzm-shell [start]      start (default)
+#   mzm-shell restart      restart (needed after changing the icon theme)
+#   mzm-shell stop         stop
+#   mzm-shell doctor       check that audio, brightness, Wi-Fi… are available
+#   mzm-shell build        (re)build the Rust backend from source into the shell folder
+#   mzm-shell ipc <fn>     call a shell function, e.g. `mzm-shell ipc toggleQuick`
+set -u
+
+NAME="mzm-shell"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/mzm-shell/settings.json"
+SHELL_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/$NAME"
+find_backend() {
+    local p
+    for p in "${MZM_BACKEND:-}" "$SHELL_DIR/mzm-shell-backend" "$HOME/.local/bin/mzm-shell-backend" /usr/local/bin/mzm-shell-backend /usr/bin/mzm-shell-backend; do
+        [[ -n "$p" && -x "$p" ]] && { printf '%s' "$p"; return; }
+    done
+}
+BACKEND="$(find_backend)"
+
+icon_theme() {
+    local t=""
+    # 1) explicit choice in the shell settings
+    [[ -f "$CONF" ]] && t=$(sed -n 's/.*"iconTheme"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$CONF" | head -n1)
+    # 2) GNOME / GTK setting
+    if [[ -z "$t" ]] && command -v gsettings >/dev/null 2>&1; then
+        t=$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null | tr -d "'")
+    fi
+    # 3) gtk settings.ini
+    if [[ -z "$t" ]]; then
+        for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
+            [[ -f "$f" ]] && t=$(sed -n 's/^gtk-icon-theme-name[[:space:]]*=[[:space:]]*//p' "$f" | head -n1) && [[ -n "$t" ]] && break
+        done
+    fi
+    # 4) KDE
+    if [[ -z "$t" && -f "$HOME/.config/kdeglobals" ]]; then
+        t=$(sed -n '/^\[Icons\]/,/^\[/{s/^Theme=//p}' "$HOME/.config/kdeglobals" | head -n1)
+    fi
+    printf '%s' "$t"
+}
+
+stop_shell() {
+    qs -c "$NAME" kill 2>/dev/null || qs kill -c "$NAME" 2>/dev/null || pkill -f "qs -c $NAME" 2>/dev/null || true
+}
+
+case "${1:-start}" in
+    start)
+        theme="$(icon_theme)"
+        if [[ -n "$theme" ]]; then
+            export QS_ICON_THEME="$theme"
+            export XDG_ICON_THEME="$theme"
+        fi
+        exec qs -c "$NAME"
+        ;;
+    restart)
+        stop_shell
+        sleep 0.7
+        setsid -f "$0" start >/dev/null 2>&1
+        ;;
+    stop) stop_shell ;;
+    doctor)
+        [[ -n "$BACKEND" ]] || { echo "mzm-shell-backend not found. Run: mzm-shell build  (or ./install.sh)"; exit 1; }
+        exec "$BACKEND" doctor --text ;;
+    build)
+        src="${2:-$(dirname "$(readlink -f "$0")")/../backend}"
+        [[ -f "$src/Cargo.toml" ]] || src="$HOME/mzm-shell/backend"
+        [[ -f "$src/Cargo.toml" ]] || { echo "backend source not found; pass it: mzm-shell build /path/to/backend"; exit 1; }
+        command -v cargo >/dev/null || { echo "cargo not found (install rust)"; exit 1; }
+        RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --manifest-path "$src/Cargo.toml" --target "$(rustc -vV | sed -n 's/^host: //p')" \
+            || cargo build --release --manifest-path "$src/Cargo.toml"
+        bin="$(ls "$src"/target/*/release/mzm-shell-backend "$src"/target/release/mzm-shell-backend 2>/dev/null | head -n1)"
+        mkdir -p "$SHELL_DIR" "$HOME/.local/bin"
+        install -m755 "$bin" "$SHELL_DIR/mzm-shell-backend"
+        install -m755 "$bin" "$HOME/.local/bin/mzm-shell-backend"
+        echo "backend installed → $SHELL_DIR/mzm-shell-backend"
+        ;;
+    ipc) shift; exec qs -c "$NAME" ipc call mzm "$@" ;;
+    -h|--help|help) sed -n '2,10p' "$0" ;;
+    *) echo "unknown command: $1 (try --help)" >&2; exit 2 ;;
+esac
