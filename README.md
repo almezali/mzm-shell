@@ -15,6 +15,10 @@
 
 ---
 
+<img width="1366" height="768" alt="Screenshot from 2026-12-20 12-27-10" src="https://github.com/user-attachments/assets/15fa76c5-630f-4f50-af86-42ddadac6825" />
+<img width="1366" height="768" alt="Screenshot from 2026-12-20 12-24-08" src="https://github.com/user-attachments/assets/da9c9a94-068e-4d64-9659-ac49706faa12" />
+
+
 ## Why mzm-shell?
 
 Most Niri setups stitch together a bar, a launcher, a notification daemon, an OSD and a handful of scripts. mzm-shell replaces that pile with **one shell that looks and behaves consistently**:
