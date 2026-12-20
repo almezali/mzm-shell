@@ -14,6 +14,9 @@
 </div>
 
 ---
+<img width="1366" height="768" alt="Screenshot from 2026-12-21 00-31-16" src="https://github.com/user-attachments/assets/19f8ada1-4d4c-40d8-a64f-1b9b58f75439" />
+<img width="1366" height="768" alt="Screenshot from 2026-12-21 00-32-49" src="https://github.com/user-attachments/assets/ed0472c6-0a23-40e4-8afd-65667cf12fec" />
+
 
 ## Why mzm-shell?
 
