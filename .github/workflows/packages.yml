@@ -95,9 +95,16 @@ jobs:
       - name: Set package version
         shell: bash
         env:
-          RELEASE_TAG: "${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}"
+          REF_TYPE: "${{ github.ref_type }}"
+          REF_NAME: "${{ github.ref_name }}"
+          INPUT_RELEASE_TAG: "${{ inputs.release_tag }}"
         run: |
           set -euo pipefail
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            RELEASE_TAG="$REF_NAME"
+          else
+            RELEASE_TAG="$INPUT_RELEASE_TAG"
+          fi
           VERSION="${RELEASE_TAG#v}"
           test -n "$VERSION"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
