@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          payload="build/payload/home"
+          payload="build/payload"
           mkdir -p "$payload/.local/bin" "$payload/.config/quickshell/mzm-shell" "$payload/.config/niri" dist
 
           test -f bin/mzm-shell
@@ -42,7 +42,7 @@ jobs:
           cp -a shell/. "$payload/.config/quickshell/mzm-shell/"
           install -Dm755 shell/mzm-shell-backend "$payload/.config/quickshell/mzm-shell/mzm-shell-backend"
           install -Dm644 config/niri-config-example.kdl "$payload/.config/niri/config.kdl"
-          install -Dm644 LICENSE build/payload/LICENSE
+          install -Dm644 LICENSE build/package-LICENSE
 
           test -x "$payload/.local/bin/mzm-shell"
           test -x "$payload/.local/bin/mzm-shell-backend"
@@ -61,7 +61,7 @@ jobs:
           set -euo pipefail
           test_home="$(mktemp -d)"
           trap 'rm -rf "$test_home"' EXIT
-          HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" MZM_SHELL_DATA_DIR="$PWD/build/payload" bash packaging/install-home.sh
+          HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" MZM_SHELL_DATA_DIR="$PWD/build" bash packaging/install-home.sh
 
           test -x "$test_home/.local/bin/mzm-shell"
           test -x "$test_home/.local/bin/mzm-shell-backend"
@@ -75,7 +75,7 @@ jobs:
           test ! -e "$test_home/.config/mzm-shell/settings.json"
 
           printf 'user-config\n' > "$test_home/.config/niri/config.kdl"
-          HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" MZM_SHELL_DATA_DIR="$PWD/build/payload" bash packaging/install-home.sh
+          HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" MZM_SHELL_DATA_DIR="$PWD/build" bash packaging/install-home.sh
           grep -Fx 'user-config' "$test_home/.config/niri/config.kdl"
           test -f "$test_home/.config/niri/config.kdl.mzm-shell-example"
 
@@ -141,14 +141,14 @@ jobs:
 
           required=(
             'usr/bin/mzm-shell-install'
-            'usr/share/mzm-shell/home/.local/bin/mzm-shell'
-            'usr/share/mzm-shell/home/.local/bin/mzm-shell-backend'
-            'usr/share/mzm-shell/home/.config/quickshell/mzm-shell/shell.qml'
-            'usr/share/mzm-shell/home/.config/quickshell/mzm-shell/mzm-shell-backend'
-            'usr/share/mzm-shell/home/.config/quickshell/mzm-shell/common/'
-            'usr/share/mzm-shell/home/.config/quickshell/mzm-shell/modules/'
-            'usr/share/mzm-shell/home/.config/quickshell/mzm-shell/services/'
-            'usr/share/mzm-shell/home/.config/niri/config.kdl'
+            'usr/share/mzm-shell/payload/.local/bin/mzm-shell'
+            'usr/share/mzm-shell/payload/.local/bin/mzm-shell-backend'
+            'usr/share/mzm-shell/payload/.config/quickshell/mzm-shell/shell.qml'
+            'usr/share/mzm-shell/payload/.config/quickshell/mzm-shell/mzm-shell-backend'
+            'usr/share/mzm-shell/payload/.config/quickshell/mzm-shell/common/'
+            'usr/share/mzm-shell/payload/.config/quickshell/mzm-shell/modules/'
+            'usr/share/mzm-shell/payload/.config/quickshell/mzm-shell/services/'
+            'usr/share/mzm-shell/payload/.config/niri/config.kdl'
           )
           for path in "${required[@]}"; do
             grep -F -- "./$path" dist/deb.contents >/dev/null
