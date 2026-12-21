@@ -118,13 +118,13 @@ jobs:
           echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
 
       - name: Build DEB
-        run: "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager deb --target dist/
+        run: '"$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager deb --target dist/'
 
       - name: Build RPM
-        run: "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager rpm --target dist/
+        run: '"$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager rpm --target dist/'
 
       - name: Build Arch Linux package
-        run: "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager archlinux --target dist/
+        run: '"$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager archlinux --target dist/'
 
       - name: Verify package contents
         shell: bash
