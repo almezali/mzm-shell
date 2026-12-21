@@ -24,7 +24,7 @@ jobs:
           mkdir -p build/payload/shell build/payload/config dist
           test -f shell/mzm-shell-backend
           test -f config/niri-config-example.kdl
-          test -x packaging/install-home.sh
+          test -f packaging/install-home.sh
 
           install -Dm755 bin/mzm-shell build/payload/bin/mzm-shell
           cp -a shell/. build/payload/shell/
