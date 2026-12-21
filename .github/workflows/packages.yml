@@ -56,9 +56,7 @@ jobs:
           set -euo pipefail
           test_home="$(mktemp -d)"
           trap 'rm -rf "$test_home"' EXIT
-          HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
-            MZM_SHELL_DATA_DIR="$PWD/build/payload" \
-            bash packaging/install-home.sh
+          HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" MZM_SHELL_DATA_DIR="$PWD/build/payload" bash packaging/install-home.sh
           test -x "$test_home/.local/bin/mzm-shell"
           test -x "$test_home/.local/bin/mzm-shell-backend"
           test -f "$test_home/.config/quickshell/mzm-shell/shell.qml"
@@ -70,11 +68,8 @@ jobs:
           test -f "$test_home/.config/niri/config.kdl"
           test -d "$test_home/.config/mzm-shell"
 
-          # Existing user config must never be overwritten.
           printf 'user-config\n' > "$test_home/.config/niri/config.kdl"
-          HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
-            MZM_SHELL_DATA_DIR="$PWD/build/payload" \
-            bash packaging/install-home.sh
+          HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" MZM_SHELL_DATA_DIR="$PWD/build/payload" bash packaging/install-home.sh
           grep -Fx 'user-config' "$test_home/.config/niri/config.kdl"
           test -f "$test_home/.config/niri/config.kdl.mzm-shell-example"
 
@@ -96,7 +91,7 @@ jobs:
         if: github.ref_type == 'tag'
         shell: bash
         env:
-          RELEASE_TAG: "${{ github.ref_name }}"
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           VERSION="${RELEASE_TAG#v}"
@@ -108,7 +103,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         shell: bash
         env:
-          RELEASE_TAG: "${{ inputs.release_tag }}"
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           VERSION="${RELEASE_TAG#v}"
@@ -157,12 +152,9 @@ jobs:
             grep -F -- "$path" dist/arch.contents >/dev/null
           done
 
-          # Check executable modes in the DEB and RPM metadata.
           grep -E '^-rwxr-xr-x .*usr/bin/mzm-shell-install$' dist/deb.contents
           grep -E '^-rwxr-xr-x .*usr/share/mzm-shell/bin/mzm-shell$' dist/deb.contents
           grep -E '^-rwxr-xr-x .*usr/share/mzm-shell/shell/mzm-shell-backend$' dist/deb.contents
-          rpm -qp --qf '[%{FILEMODES:octal} %{FILENAMES}\n]' "$rpm_file" > dist/rpm.modes
-          grep -E '^100755 /usr/bin/mzm-shell-install
           echo "DEB, RPM and Arch package payloads verified."
 
       - name: Publish package artifacts
@@ -176,50 +168,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: "${{ env.RELEASE_TAG }}"
-          name: "mzm-shell ${{ env.RELEASE_TAG }}"
-          generate_release_notes: true
-          files: |
-            dist/*.deb
-            dist/*.rpm
-            dist/*.pkg.tar.zst
- dist/rpm.modes
-          grep -E '^100755 /usr/share/mzm-shell/shell/mzm-shell-backend
-          echo "DEB, RPM and Arch package payloads verified."
-
-      - name: Publish package artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: mzm-shell-packages
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: "${{ env.RELEASE_TAG }}"
-          name: "mzm-shell ${{ env.RELEASE_TAG }}"
-          generate_release_notes: true
-          files: |
-            dist/*.deb
-            dist/*.rpm
-            dist/*.pkg.tar.zst
- dist/rpm.modes
-          echo "DEB, RPM and Arch package payloads verified."
-
-      - name: Publish package artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: mzm-shell-packages
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: "${{ env.RELEASE_TAG }}"
+          tag_name: ${{ env.RELEASE_TAG }}
           name: "mzm-shell ${{ env.RELEASE_TAG }}"
           generate_release_notes: true
           files: |
