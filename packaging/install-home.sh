@@ -9,18 +9,18 @@ fi
 : "${HOME:?HOME is not set}"
 
 DATA_DIR="${MZM_SHELL_DATA_DIR:-/usr/share/mzm-shell}"
-HOME_TREE="$DATA_DIR/home"
+PAYLOAD_DIR="$DATA_DIR/payload"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 BIN_DIR="$HOME/.local/bin"
 QUICKSHELL_DIR="$CONFIG_HOME/quickshell/mzm-shell"
 NIRI_DIR="$CONFIG_HOME/niri"
 
 required=(
-    "$HOME_TREE/.local/bin/mzm-shell"
-    "$HOME_TREE/.local/bin/mzm-shell-backend"
-    "$HOME_TREE/.config/quickshell/mzm-shell/shell.qml"
-    "$HOME_TREE/.config/quickshell/mzm-shell/mzm-shell-backend"
-    "$HOME_TREE/.config/niri/config.kdl"
+    "$PAYLOAD_DIR/.local/bin/mzm-shell"
+    "$PAYLOAD_DIR/.local/bin/mzm-shell-backend"
+    "$PAYLOAD_DIR/.config/quickshell/mzm-shell/shell.qml"
+    "$PAYLOAD_DIR/.config/quickshell/mzm-shell/mzm-shell-backend"
+    "$PAYLOAD_DIR/.config/niri/config.kdl"
 )
 for file in "${required[@]}"; do
     [[ -f "$file" ]] || {
@@ -30,19 +30,19 @@ for file in "${required[@]}"; do
 done
 
 mkdir -p "$BIN_DIR" "$QUICKSHELL_DIR"
-install -Dm755 "$HOME_TREE/.local/bin/mzm-shell" "$BIN_DIR/mzm-shell"
-install -Dm755 "$HOME_TREE/.local/bin/mzm-shell-backend" "$BIN_DIR/mzm-shell-backend"
+install -Dm755 "$PAYLOAD_DIR/.local/bin/mzm-shell" "$BIN_DIR/mzm-shell"
+install -Dm755 "$PAYLOAD_DIR/.local/bin/mzm-shell-backend" "$BIN_DIR/mzm-shell-backend"
 
 # Install Quickshell files directly under the application directory.
-cp -a "$HOME_TREE/.config/quickshell/mzm-shell/." "$QUICKSHELL_DIR/"
+cp -a "$PAYLOAD_DIR/.config/quickshell/mzm-shell/." "$QUICKSHELL_DIR/"
 
 # Preserve existing user configuration; only add the packaged example if absent.
 mkdir -p "$NIRI_DIR"
 if [[ ! -e "$NIRI_DIR/config.kdl" ]]; then
-    install -Dm644 "$HOME_TREE/.config/niri/config.kdl" "$NIRI_DIR/config.kdl"
+    install -Dm644 "$PAYLOAD_DIR/.config/niri/config.kdl" "$NIRI_DIR/config.kdl"
     echo "Installed Niri example: $NIRI_DIR/config.kdl"
 elif [[ ! -e "$NIRI_DIR/config.kdl.mzm-shell-example" ]]; then
-    install -Dm644 "$HOME_TREE/.config/niri/config.kdl" "$NIRI_DIR/config.kdl.mzm-shell-example"
+    install -Dm644 "$PAYLOAD_DIR/.config/niri/config.kdl" "$NIRI_DIR/config.kdl.mzm-shell-example"
     echo "Preserved existing Niri config; example saved separately."
 else
     echo "Preserved existing Niri config and existing example."
