@@ -59,7 +59,7 @@ test -d "$SHELL_DIR/services"
 
 cat <<EOF
 
-MZM Shell installed for $USER.
+MZM Shell installed for $(id -un).
 
   Launcher: $BIN_DIR/mzm-shell
   Backend:  $BIN_DIR/mzm-shell-backend
