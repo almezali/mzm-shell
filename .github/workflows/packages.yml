@@ -1,0 +1,62 @@
+name: Build packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    name: Build DEB, RPM and Arch packages
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare package payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/payload/shell build/payload/config dist
+          # Use the committed backend binary. Do not invoke Cargo or install.sh.
+          test -x shell/mzm-shell-backend
+          install -Dm755 bin/mzm-shell build/payload/bin/mzm-shell
+          cp -a shell/. build/payload/shell/
+          install -Dm644 config/niri-config-example.kdl build/payload/config/config.kdl
+          install -Dm644 LICENSE build/payload/LICENSE
+
+      - name: Install nfpm
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Install nfpm CLI
+        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+
+      - name: Set package version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "VERSION=0.0.0-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build DEB
+        run: "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager deb --target dist/
+      - name: Build RPM
+        run: "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager rpm --target dist/
+      - name: Build Arch Linux package
+        run: "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager archlinux --target dist/
+
+      - name: Publish package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mzm-shell-packages
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
