@@ -23,14 +23,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prepare per-user installation payload
+      - name: Prepare package payload
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p build/payload/shell build/payload/config dist
+          test -f bin/mzm-shell
+          test -f shell/shell.qml
           test -f shell/mzm-shell-backend
           test -f config/niri-config-example.kdl
           test -f packaging/install-home.sh
+          test -f LICENSE
 
           install -Dm755 bin/mzm-shell build/payload/bin/mzm-shell
           cp -a shell/. build/payload/shell/
@@ -41,8 +44,39 @@ jobs:
           test -x build/payload/bin/mzm-shell
           test -x build/payload/shell/mzm-shell-backend
           test -f build/payload/shell/shell.qml
-          test -f build/payload/config/config.kdl
+          test -d build/payload/shell/common
+          test -d build/payload/shell/modules
+          test -d build/payload/shell/services
+          test ! -e build/payload/shell/shell
           bash -n packaging/install-home.sh
+
+      - name: Test per-user installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          test_home="$(mktemp -d)"
+          trap 'rm -rf "$test_home"' EXIT
+          HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
+            MZM_SHELL_DATA_DIR="$PWD/build/payload" \
+            bash packaging/install-home.sh
+          test -x "$test_home/.local/bin/mzm-shell"
+          test -x "$test_home/.local/bin/mzm-shell-backend"
+          test -f "$test_home/.config/quickshell/mzm-shell/shell.qml"
+          test -x "$test_home/.config/quickshell/mzm-shell/mzm-shell-backend"
+          test -d "$test_home/.config/quickshell/mzm-shell/common"
+          test -d "$test_home/.config/quickshell/mzm-shell/modules"
+          test -d "$test_home/.config/quickshell/mzm-shell/services"
+          test ! -e "$test_home/.config/quickshell/mzm-shell/shell"
+          test -f "$test_home/.config/niri/config.kdl"
+          test -d "$test_home/.config/mzm-shell"
+
+          # Existing user config must never be overwritten.
+          printf 'user-config\n' > "$test_home/.config/niri/config.kdl"
+          HOME="$test_home" XDG_CONFIG_HOME="$test_home/.config" \
+            MZM_SHELL_DATA_DIR="$PWD/build/payload" \
+            bash packaging/install-home.sh
+          grep -Fx 'user-config' "$test_home/.config/niri/config.kdl"
+          test -f "$test_home/.config/niri/config.kdl.mzm-shell-example"
 
       - name: Install package inspection tools
         run: |
@@ -72,16 +106,13 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Build DEB
-        run: |
-          "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager deb --target dist/
+        run: "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager deb --target dist/
 
       - name: Build RPM
-        run: |
-          "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager rpm --target dist/
+        run: "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager rpm --target dist/
 
       - name: Build Arch Linux package
-        run: |
-          "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager archlinux --target dist/
+        run: "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager archlinux --target dist/
 
       - name: Verify package contents
         shell: bash
@@ -92,9 +123,6 @@ jobs:
           arch="$(find dist -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
           test -n "$deb" && test -n "$rpm_file" && test -n "$arch"
 
-          # Write archive listings to files before searching them. With
-          # pipefail, grep -q can close a pipe early and make tar exit with
-          # SIGPIPE even when the requested path is present.
           dpkg-deb --contents "$deb" > dist/deb.contents
           rpm -qpl "$rpm_file" > dist/rpm.contents
           bsdtar -tf "$arch" > dist/arch.contents
@@ -102,7 +130,11 @@ jobs:
           required=(
             'usr/bin/mzm-shell-install'
             'usr/share/mzm-shell/bin/mzm-shell'
+            'usr/share/mzm-shell/shell/shell.qml'
             'usr/share/mzm-shell/shell/mzm-shell-backend'
+            'usr/share/mzm-shell/shell/common/'
+            'usr/share/mzm-shell/shell/modules/'
+            'usr/share/mzm-shell/shell/services/'
             'usr/share/mzm-shell/config/config.kdl'
           )
           for path in "${required[@]}"; do
@@ -110,7 +142,15 @@ jobs:
             grep -F -- "/$path" dist/rpm.contents >/dev/null
             grep -F -- "$path" dist/arch.contents >/dev/null
           done
-          echo "All three package formats contain the installer and required payload."
+
+          # Check executable modes in the DEB and RPM metadata.
+          grep -E '^-rwxr-xr-x .*usr/bin/mzm-shell-install$' dist/deb.contents
+          grep -E '^-rwxr-xr-x .*usr/share/mzm-shell/bin/mzm-shell$' dist/deb.contents
+          grep -E '^-rwxr-xr-x .*usr/share/mzm-shell/shell/mzm-shell-backend$' dist/deb.contents
+          rpm -qp --qf '[%{FILEMODES:perms} %{FILENAMES}\n]' "$rpm_file" > dist/rpm.modes
+          grep -E '^rwxr-xr-x /usr/bin/mzm-shell-install$' dist/rpm.modes
+          grep -E '^rwxr-xr-x /usr/share/mzm-shell/shell/mzm-shell-backend$' dist/rpm.modes
+          echo "DEB, RPM and Arch package payloads verified."
 
       - name: Publish package artifacts
         uses: actions/upload-artifact@v4
