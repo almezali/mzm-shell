@@ -17,30 +17,50 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prepare package payload
+      - name: Prepare per-user installation payload
         shell: bash
         run: |
           set -euo pipefail
+
+          # The package contains a staging payload and a user-run installer.
+          # The installer copies files into the invoking user's HOME; package
+          # manager scripts must never guess which user's HOME to modify.
           mkdir -p build/payload/shell build/payload/config dist
-          # Use the committed backend binary. Do not invoke Cargo or install.sh.
           test -f shell/mzm-shell-backend
+          test -f config/niri-config-example.kdl
+          test -x packaging/install-home.sh
+
           install -Dm755 bin/mzm-shell build/payload/bin/mzm-shell
           cp -a shell/. build/payload/shell/
-          install -Dm755 shell/mzm-shell-backend build/payload/shell/mzm-shell-backend
+          chmod 755 build/payload/shell/mzm-shell-backend
           install -Dm644 config/niri-config-example.kdl build/payload/config/config.kdl
           install -Dm644 LICENSE build/payload/LICENSE
+
+          # Fail early if any required payload is missing or non-executable.
+          test -x build/payload/bin/mzm-shell
+          test -x build/payload/shell/mzm-shell-backend
+          test -f build/payload/shell/shell.qml
+          test -f build/payload/config/config.kdl
+          bash -n packaging/install-home.sh
+
+      - name: Install package inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes rpm libarchive-tools
 
       - name: Install nfpm
         uses: actions/setup-go@v5
         with:
           go-version: stable
           cache: false
+
       - name: Install nfpm CLI
         run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
 
       - name: Set package version
         shell: bash
         run: |
+          set -euo pipefail
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
           else
@@ -50,12 +70,36 @@ jobs:
       - name: Build DEB
         run: |
           "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager deb --target dist/
+
       - name: Build RPM
         run: |
           "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager rpm --target dist/
+
       - name: Build Arch Linux package
         run: |
           "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager archlinux --target dist/
+
+      - name: Verify package contents
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          deb="$(find dist -maxdepth 1 -name '*.deb' -print -quit)"
+          rpm_file="$(find dist -maxdepth 1 -name '*.rpm' -print -quit)"
+          arch="$(find dist -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
+          test -n "$deb" && test -n "$rpm_file" && test -n "$arch"
+
+          for required in \
+            './usr/bin/mzm-shell-install' \
+            './usr/share/mzm-shell/bin/mzm-shell' \
+            './usr/share/mzm-shell/shell/mzm-shell-backend' \
+            './usr/share/mzm-shell/config/config.kdl'; do
+            dpkg-deb --contents "$deb" | grep -Fq "$required"
+            rpm -qpl "$rpm_file" | grep -Fq "${required#./}"
+            bsdtar -tf "$arch" | grep -Fq "${required#./}"
+          done
+
+          echo "All three package formats contain the launcher, installer, backend and Niri example."
 
       - name: Publish package artifacts
         uses: actions/upload-artifact@v4
