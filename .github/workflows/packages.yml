@@ -96,7 +96,12 @@ jobs:
         shell: bash
         env:
           RELEASE_TAG: "${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}"
-        run: VERSION="${RELEASE_TAG#v}" && test -n "$VERSION" && echo "VERSION=$VERSION" >> "$GITHUB_ENV" && echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          test -n "$VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
 
       - name: Build DEB
         run: "$(go env GOPATH)/bin/nfpm" package --config .github/nfpm.yaml --packager deb --target dist/
