@@ -1,67 +1,78 @@
 #!/usr/bin/env bash
-# Copy the packaged MZM Shell files into the invoking user's home directory.
+# Install the packaged MZM Shell payload into the invoking desktop user's HOME.
 set -euo pipefail
 
-DATA_DIR="/usr/share/mzm-shell"
-BIN_DIR="${HOME}/.local/bin"
+if [[ "${EUID}" -eq 0 ]]; then
+    echo "Run mzm-shell-install as your normal desktop user, without sudo." >&2
+    exit 1
+fi
+: "${HOME:?HOME is not set}"
+
+DATA_DIR="${MZM_SHELL_DATA_DIR:-/usr/share/mzm-shell}"
+BIN_DIR="$HOME/.local/bin"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 SHELL_DIR="$CONFIG_HOME/quickshell/mzm-shell"
 NIRI_DIR="$CONFIG_HOME/niri"
 
-[[ -d "$DATA_DIR/shell" ]] || {
-    echo "MZM Shell package data not found at $DATA_DIR" >&2
-    exit 1
-}
-[[ -x "$DATA_DIR/shell/mzm-shell-backend" ]] || {
-    echo "The packaged mzm-shell-backend is missing or not executable." >&2
-    exit 1
-}
+for file in \
+    "$DATA_DIR/bin/mzm-shell" \
+    "$DATA_DIR/shell/mzm-shell-backend" \
+    "$DATA_DIR/config/config.kdl"; do
+    [[ -f "$file" ]] || {
+        echo "Required packaged file is missing: $file" >&2
+        exit 1
+    }
+done
 
 mkdir -p "$BIN_DIR" "$SHELL_DIR" "$CONFIG_HOME/mzm-shell"
+
+# Launcher and backend command available on PATH.
 install -Dm755 "$DATA_DIR/bin/mzm-shell" "$BIN_DIR/mzm-shell"
 install -Dm755 "$DATA_DIR/shell/mzm-shell-backend" "$BIN_DIR/mzm-shell-backend"
 
-# Keep the shell's complete QML tree in the user's Quickshell config directory.
+# Copy the contents of shell/ directly: do not create shell/shell/.
 cp -a "$DATA_DIR/shell/." "$SHELL_DIR/"
+# Keep the backend executable in the Quickshell config directory too.
 install -Dm755 "$DATA_DIR/shell/mzm-shell-backend" "$SHELL_DIR/mzm-shell-backend"
 
-# Never overwrite an existing Niri config. Install the example as config.kdl
-# only when no config exists; otherwise leave a clearly named merge candidate.
+# Preserve the user's Niri config. Only install the example when config.kdl
+# does not exist; otherwise provide a separate merge candidate.
 mkdir -p "$NIRI_DIR"
 if [[ ! -e "$NIRI_DIR/config.kdl" ]]; then
     install -Dm644 "$DATA_DIR/config/config.kdl" "$NIRI_DIR/config.kdl"
-    echo "Installed Niri example as: $NIRI_DIR/config.kdl"
+    echo "Installed Niri example: $NIRI_DIR/config.kdl"
+elif [[ ! -e "$NIRI_DIR/config.kdl.mzm-shell-example" ]]; then
+    install -Dm644 "$DATA_DIR/config/config.kdl" "$NIRI_DIR/config.kdl.mzm-shell-example"
+    echo "Preserved existing Niri config; example saved separately."
 else
-    candidate="$NIRI_DIR/config.kdl.mzm-shell-example"
-    if [[ ! -e "$candidate" ]]; then
-        install -Dm644 "$DATA_DIR/config/config.kdl" "$candidate"
-        echo "Existing Niri config preserved."
-        echo "Example saved separately as: $candidate"
-    else
-        echo "Existing Niri config and example preserved."
-    fi
+    echo "Preserved existing Niri config and existing example."
 fi
+
+# Validate the exact installed layout before reporting success.
+test -x "$BIN_DIR/mzm-shell"
+test -x "$BIN_DIR/mzm-shell-backend"
+test -f "$SHELL_DIR/shell.qml"
+test -x "$SHELL_DIR/mzm-shell-backend"
+test -d "$SHELL_DIR/common"
+test -d "$SHELL_DIR/modules"
+test -d "$SHELL_DIR/services"
 
 cat <<EOF
 
-MZM Shell files installed for: $USER
+MZM Shell installed for $USER.
 
-Start:
+  Launcher: $BIN_DIR/mzm-shell
+  Backend:  $BIN_DIR/mzm-shell-backend
+  Quickshell: $SHELL_DIR/
+  Settings: $CONFIG_HOME/mzm-shell/settings.json
+  Niri:     $NIRI_DIR/config.kdl
+
+Start with:
   $BIN_DIR/mzm-shell
 
-Health check:
+Check with:
   $BIN_DIR/mzm-shell doctor
 
-Runtime requirements:
-  - Niri
-  - Quickshell (qs, version 0.2 or newer)
-
-Optional system tools enable additional controls (Wi-Fi, Bluetooth,
-brightness, audio and power features). They are not installed automatically.
-
-To start MZM Shell with Niri, add this to your Niri config:
-  spawn-sh-at-startup "$BIN_DIR/mzm-shell"
-
-Review the example Niri config and merge its settings manually if you already
-have a config.kdl. This installer never edits or replaces an existing config.
+Requirements: Niri and Quickshell (qs, version 0.2 or newer).
+Optional system utilities enable additional controls.
 EOF
