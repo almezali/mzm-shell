@@ -23,9 +23,10 @@ jobs:
           set -euo pipefail
           mkdir -p build/payload/shell build/payload/config dist
           # Use the committed backend binary. Do not invoke Cargo or install.sh.
-          test -x shell/mzm-shell-backend
+          test -f shell/mzm-shell-backend
           install -Dm755 bin/mzm-shell build/payload/bin/mzm-shell
           cp -a shell/. build/payload/shell/
+          install -Dm755 shell/mzm-shell-backend build/payload/shell/mzm-shell-backend
           install -Dm644 config/niri-config-example.kdl build/payload/config/config.kdl
           install -Dm644 LICENSE build/payload/LICENSE
 
