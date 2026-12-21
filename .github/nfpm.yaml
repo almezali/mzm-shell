@@ -9,10 +9,10 @@ description: Glass desktop shell for Niri, built on Quickshell.
 homepage: https://github.com/almezali/mzm-shell
 license: MIT
 contents:
-  - src: ./build/payload/home
-    dst: /usr/share/mzm-shell/home
+  - src: ./build/payload
+    dst: /usr/share/mzm-shell/payload
     type: tree
-  - src: ./build/payload/LICENSE
+  - src: ./build/package-LICENSE
     dst: /usr/share/mzm-shell/LICENSE
     file_info:
       mode: 0644
