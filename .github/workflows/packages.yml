@@ -83,6 +83,13 @@ jobs:
           arch="$(find dist -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
           test -n "$deb" && test -n "$rpm_file" && test -n "$arch"
 
+          # Write archive listings to files before searching them. With
+          # pipefail, grep -q can close a pipe early and make tar exit with
+          # SIGPIPE even when the requested path is present.
+          dpkg-deb --contents "$deb" > dist/deb.contents
+          rpm -qpl "$rpm_file" > dist/rpm.contents
+          bsdtar -tf "$arch" > dist/arch.contents
+
           required=(
             'usr/bin/mzm-shell-install'
             'usr/share/mzm-shell/bin/mzm-shell'
@@ -90,9 +97,9 @@ jobs:
             'usr/share/mzm-shell/config/config.kdl'
           )
           for path in "${required[@]}"; do
-            dpkg-deb --contents "$deb" | grep -Fq "./$path"
-            rpm -qpl "$rpm_file" | grep -Fq "/$path"
-            bsdtar -tf "$arch" | grep -Fq "$path"
+            grep -F -- "./$path" dist/deb.contents >/dev/null
+            grep -F -- "/$path" dist/rpm.contents >/dev/null
+            grep -F -- "$path" dist/arch.contents >/dev/null
           done
           echo "All three package formats contain the installer and required payload."
 
