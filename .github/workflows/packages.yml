@@ -21,10 +21,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
-          # The package contains a staging payload and a user-run installer.
-          # The installer copies files into the invoking user's HOME; package
-          # manager scripts must never guess which user's HOME to modify.
           mkdir -p build/payload/shell build/payload/config dist
           test -f shell/mzm-shell-backend
           test -f config/niri-config-example.kdl
@@ -36,7 +32,6 @@ jobs:
           install -Dm644 config/niri-config-example.kdl build/payload/config/config.kdl
           install -Dm644 LICENSE build/payload/LICENSE
 
-          # Fail early if any required payload is missing or non-executable.
           test -x build/payload/bin/mzm-shell
           test -x build/payload/shell/mzm-shell-backend
           test -f build/payload/shell/shell.qml
@@ -83,23 +78,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           deb="$(find dist -maxdepth 1 -name '*.deb' -print -quit)"
           rpm_file="$(find dist -maxdepth 1 -name '*.rpm' -print -quit)"
           arch="$(find dist -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
           test -n "$deb" && test -n "$rpm_file" && test -n "$arch"
 
-          for required in \
-            './usr/bin/mzm-shell-install' \
-            './usr/share/mzm-shell/bin/mzm-shell' \
-            './usr/share/mzm-shell/shell/mzm-shell-backend' \
-            './usr/share/mzm-shell/config/config.kdl'; do
-            dpkg-deb --contents "$deb" | grep -Fq "$required"
-            rpm -qpl "$rpm_file" | grep -Fq "${required#./}"
-            bsdtar -tf "$arch" | grep -Fq "${required#./}"
+          required=(
+            'usr/bin/mzm-shell-install'
+            'usr/share/mzm-shell/bin/mzm-shell'
+            'usr/share/mzm-shell/shell/mzm-shell-backend'
+            'usr/share/mzm-shell/config/config.kdl'
+          )
+          for path in "${required[@]}"; do
+            dpkg-deb --contents "$deb" | grep -Fq "./$path"
+            rpm -qpl "$rpm_file" | grep -Fq "/$path"
+            bsdtar -tf "$arch" | grep -Fq "$path"
           done
-
-          echo "All three package formats contain the launcher, installer, backend and Niri example."
+          echo "All three package formats contain the installer and required payload."
 
       - name: Publish package artifacts
         uses: actions/upload-artifact@v4
