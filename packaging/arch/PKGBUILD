@@ -1,7 +1,7 @@
 # Maintainer: almezali
 # Template — adjust pkgver / checksums for each release.
 pkgname=mzm-shell
-pkgver=1.5.0
+pkgver=1.5.2
 pkgrel=1
 pkgdesc="Glass desktop shell for Niri built on Quickshell, with a Rust backend"
 arch=(x86_64)
