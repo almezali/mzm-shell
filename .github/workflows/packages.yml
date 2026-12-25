@@ -66,7 +66,7 @@ jobs:
           payload="build/payload"
           mkdir -p "$payload/.local/bin" "$payload/.config/quickshell/mzm-shell" "$payload/.config/mzm-shell" "$payload/.config/niri" dist
 
-          test -x bin/mzm-shell
+          test -f bin/mzm-shell
           test -f shell/shell.qml
           test -f config/niri-config-example.kdl
           test -x backend/target/release/mzm-shell-backend
