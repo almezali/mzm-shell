@@ -15,6 +15,11 @@
 
 ---
 
+<img width="1366" height="768" alt="Screenshot from 2026-12-25 09-16-19" src="https://github.com/user-attachments/assets/ea06233c-aed1-4e96-b412-9bd02b1c6fa4" />
+<img width="1365" height="768" alt="Screenshot from 2026-12-25 09-16-59" src="https://github.com/user-attachments/assets/7e073c01-afaa-4e22-8651-12ca66df563b" />
+<img width="1366" height="768" alt="Screenshot from 2026-12-25 09-19-18" src="https://github.com/user-attachments/assets/b0b2cce7-2a13-42ea-9765-80ba7faad694" />
+
+
 ## Why mzm-shell?
 
 Most Niri setups stitch together a bar, a launcher, a notification daemon, an OSD and a handful of scripts. mzm-shell replaces that pile with **one shell that looks and behaves consistently**:
@@ -238,10 +243,6 @@ Issues and pull requests are welcome. Please run `cargo test` and keep QML free 
 
 [MIT](LICENSE) © almezali
 
-<div align="center">
 
-`#Linux` `#Niri` `#Quickshell` `#Wayland` `#Rust` `#QML` `#OpenSource` `#Rice`
 
-</div>
 
-See [ROADMAP.md](ROADMAP.md) for what is planned next.
