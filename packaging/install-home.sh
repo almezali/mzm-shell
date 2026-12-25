@@ -32,7 +32,7 @@ done
 install -Dm755 "$PAYLOAD/.local/bin/mzm-shell" "$BIN_DIR/mzm-shell"
 install -Dm755 "$PAYLOAD/.local/bin/mzm-shell-backend" "$BIN_DIR/mzm-shell-backend"
 
-mkdir -p "$QS_DIR"
+mkdir -p "$QS_DIR" "$CONFIG_HOME/mzm-shell"
 cp -a "$PAYLOAD/.config/quickshell/mzm-shell/." "$QS_DIR/"
 install -Dm755 "$PAYLOAD/.config/quickshell/mzm-shell/mzm-shell-backend" "$QS_DIR/mzm-shell-backend"
 
