@@ -1,0 +1,10 @@
+#compdef mzm-shell
+local -a cmds ipc
+cmds=(start restart stop doctor build blur config ipc help)
+ipc=(toggleStart search toggleQuick toggleCenter toggleWifi toggleClipboard toggleSettings wallpapers wallpaperNext wallpaperPrev wallpaperRandom switcher switchLayout mediaPlayPause mediaPlay mediaPause mediaNext mediaPrevious mediaStop micMute toggleDnd toggleTheme volumeUp volumeDown volumeMute brightnessUp brightnessDown lock closeAll reload)
+case $words[2] in
+    ipc) _describe 'function' ipc ;;
+    blur) _values 'mode' on off status ;;
+    config) _values 'action' validate ;;
+    *) _describe 'command' cmds ;;
+esac

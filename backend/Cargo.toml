@@ -1,0 +1,20 @@
+[package]
+name = "mzm-shell-backend"
+version = "1.5.2"
+edition = "2021"
+description = "System backend for mzm-shell: telemetry, Niri control, audio, brightness, network"
+license = "MIT"
+
+[[bin]]
+name = "mzm-shell-backend"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
