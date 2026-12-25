@@ -1,14 +1,13 @@
 # Maintainer: almezali
-# Template — adjust pkgver / checksums for each release.
 pkgname=mzm-shell
 pkgver=1.5.2
 pkgrel=1
 pkgdesc="Glass desktop shell for Niri built on Quickshell, with a Rust backend"
-arch=(x86_64)
+arch=('x86_64')
 url="https://github.com/almezali/mzm-shell"
-license=(MIT)
-depends=(quickshell niri)
-makedepends=(cargo)
+license=('MIT')
+depends=('quickshell' 'niri')
+makedepends=('cargo')
 optdepends=('wireplumber: volume' 'brightnessctl: brightness' 'networkmanager: Wi-Fi' 'bluez-utils: Bluetooth'
             'power-profiles-daemon: power profiles' 'gammastep: night light' 'wl-clipboard: clipboard history'
             'zenity: file picker' 'adwaita-icon-theme: symbolic icons')
@@ -22,13 +21,20 @@ build() {
 
 package() {
   cd "$pkgname-$pkgver"
-  install -Dm755 backend/target/release/mzm-shell-backend "$pkgdir/usr/bin/mzm-shell-backend"
-  install -Dm755 bin/mzm-shell "$pkgdir/usr/bin/mzm-shell"
-  install -d "$pkgdir/etc/xdg/quickshell/mzm-shell"
-  cp -r shell/. "$pkgdir/etc/xdg/quickshell/mzm-shell/"
-  install -Dm755 backend/target/release/mzm-shell-backend "$pkgdir/etc/xdg/quickshell/mzm-shell/mzm-shell-backend"
+  payload="$pkgdir/usr/share/mzm-shell/payload"
+
+  install -Dm755 bin/mzm-shell "$payload/.local/bin/mzm-shell"
+  install -Dm755 backend/target/release/mzm-shell-backend "$payload/.local/bin/mzm-shell-backend"
+
+  install -d "$payload/.config/quickshell/mzm-shell"
+  cp -a shell/. "$payload/.config/quickshell/mzm-shell/"
+  install -Dm755 backend/target/release/mzm-shell-backend "$payload/.config/quickshell/mzm-shell/mzm-shell-backend"
+
+  install -Dm644 config/niri-config-example.kdl "$payload/.config/niri/config.kdl"
+  install -Dm644 LICENSE "$pkgdir/usr/share/mzm-shell/LICENSE"
+  install -Dm755 packaging/install-home.sh "$pkgdir/usr/bin/mzm-shell-install"
+
   install -Dm644 completions/mzm-shell.bash "$pkgdir/usr/share/bash-completion/completions/mzm-shell"
   install -Dm644 completions/_mzm-shell "$pkgdir/usr/share/zsh/site-functions/_mzm-shell"
   install -Dm644 completions/mzm-shell.fish "$pkgdir/usr/share/fish/vendor_completions.d/mzm-shell.fish"
-  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
