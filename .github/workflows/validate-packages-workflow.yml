@@ -5,6 +5,13 @@ on:
     paths:
       - ".github/workflows/packages.yml"
       - ".github/workflows/validate-packages-workflow.yml"
+      - ".github/nfpm.yaml"
+      - "backend/Cargo.toml"
+      - "backend/Cargo.lock"
+      - "packaging/**"
+      - "config/niri-config-example.kdl"
+      - "bin/mzm-shell"
+      - "shell/**"
   workflow_dispatch:
 
 permissions:
@@ -26,3 +33,7 @@ jobs:
       - name: Validate package workflow
         run: |
           "$(go env GOPATH)/bin/actionlint" -color .github/workflows/packages.yml
+      - name: Validate installer syntax
+        run: bash -n packaging/install-home.sh
+      - name: Validate Arch package recipe syntax
+        run: bash -n packaging/arch/PKGBUILD
