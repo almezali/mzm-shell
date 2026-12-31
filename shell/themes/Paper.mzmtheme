@@ -1,0 +1,14 @@
+{
+  "_name": "Paper",
+  "_note": "Bright and calm",
+  "darkMode": false,
+  "accentMode": "preset",
+  "accentName": "amber",
+  "blur": true,
+  "barOpacity": 0.78,
+  "opacityPanels": 0.82,
+  "opacityLauncher": 0.86,
+  "opacitySettings": 0.9,
+  "glassTint": 0.05,
+  "spotlight": false
+}

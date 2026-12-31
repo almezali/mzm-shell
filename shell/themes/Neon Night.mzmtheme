@@ -1,0 +1,13 @@
+{
+  "_name": "Neon Night",
+  "_note": "Vivid pink, deep glass",
+  "darkMode": true,
+  "accentMode": "preset",
+  "accentName": "rose",
+  "blur": true,
+  "barOpacity": 0.7,
+  "opacityPanels": 0.7,
+  "opacityLauncher": 0.74,
+  "opacitySettings": 0.8,
+  "glassTint": 0.24
+}

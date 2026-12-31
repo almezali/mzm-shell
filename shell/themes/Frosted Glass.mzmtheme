@@ -1,0 +1,16 @@
+{
+  "_name": "Frosted Glass",
+  "_note": "Translucent panels with blur",
+  "darkMode": true,
+  "accentMode": "preset",
+  "accentName": "sky",
+  "blur": true,
+  "barOpacity": 0.55,
+  "opacityPanels": 0.55,
+  "opacityLauncher": 0.6,
+  "opacitySettings": 0.68,
+  "opacityToasts": 0.6,
+  "opacityOsd": 0.6,
+  "glassTint": 0.12,
+  "spotlight": true
+}

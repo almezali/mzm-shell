@@ -1,0 +1,13 @@
+{
+  "_name": "Sunset",
+  "_note": "Warm amber on dark",
+  "darkMode": true,
+  "accentMode": "custom",
+  "accentCustom": "#FF8A4C",
+  "blur": true,
+  "barOpacity": 0.64,
+  "opacityPanels": 0.64,
+  "opacityLauncher": 0.68,
+  "opacitySettings": 0.76,
+  "glassTint": 0.2
+}

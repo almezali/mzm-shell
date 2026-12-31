@@ -1,0 +1,13 @@
+{
+  "_name": "Aurora Dreams",
+  "_note": "Accent follows the wallpaper",
+  "darkMode": true,
+  "accentMode": "wallpaper",
+  "blur": true,
+  "barOpacity": 0.62,
+  "opacityPanels": 0.62,
+  "opacityLauncher": 0.66,
+  "opacitySettings": 0.74,
+  "glassTint": 0.16,
+  "animatedWallpaper": true
+}

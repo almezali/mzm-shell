@@ -1,0 +1,13 @@
+{
+  "_name": "Ocean",
+  "_note": "Cool emerald-teal glass",
+  "darkMode": true,
+  "accentMode": "custom",
+  "accentCustom": "#2DD4BF",
+  "blur": true,
+  "barOpacity": 0.6,
+  "opacityPanels": 0.6,
+  "opacityLauncher": 0.64,
+  "opacitySettings": 0.72,
+  "glassTint": 0.18
+}

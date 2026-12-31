@@ -1,0 +1,16 @@
+{
+  "_name": "Solid Minimal",
+  "_note": "No transparency, no effects",
+  "darkMode": true,
+  "accentMode": "preset",
+  "accentName": "emerald",
+  "blur": false,
+  "barOpacity": 1.0,
+  "opacityPanels": 1.0,
+  "opacityLauncher": 1.0,
+  "opacitySettings": 1.0,
+  "glassTint": 0.0,
+  "spotlight": false,
+  "magnify": false,
+  "animatedWallpaper": false
+}
