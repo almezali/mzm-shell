@@ -2,6 +2,7 @@ name: mzm-shell
 arch: amd64
 platform: linux
 version: ${VERSION}
+release: ${RELEASE}
 section: utils
 priority: optional
 maintainer: Mahmoud Almezali
