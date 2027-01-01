@@ -32,7 +32,6 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref_name }}
           INPUT_TAG: ${{ inputs.release_tag }}
-          COMMIT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
@@ -67,8 +66,9 @@ jobs:
           git fetch --force origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG" 2>/dev/null || true
           if git rev-parse -q --verify "refs/tags/$RELEASE_TAG^{commit}" >/dev/null; then
             TAG_COMMIT="$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
-            if [[ "$TAG_COMMIT" != "$COMMIT_SHA" ]]; then
-              echo "Tag $RELEASE_TAG points to $TAG_COMMIT, not this workflow commit $COMMIT_SHA." >&2
+            CHECKED_OUT_SHA="$(git rev-parse HEAD)"
+            if [[ "$TAG_COMMIT" != "$CHECKED_OUT_SHA" ]]; then
+              echo "Tag $RELEASE_TAG points to $TAG_COMMIT, not checked-out commit $CHECKED_OUT_SHA." >&2
               echo "Run this workflow from the tag or update the tag before rebuilding." >&2
               exit 1
             fi
