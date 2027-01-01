@@ -227,6 +227,8 @@ numlock_toggle = true
 "Mod+Alt+S" = { action = "spawn qs -c mzm-shell ipc call mzm toggleSettings", repeat = false }
 "Mod+Alt+W" = { action = "spawn qs -c mzm-shell ipc call mzm wallpaperNext", repeat = false }
 "Mod+Alt+R" = { action = "spawn qs -c mzm-shell ipc call mzm wallpaperRandom", repeat = false }
+# Toggle Desktop Widget Control editor (Super + G); widgets remain loaded in the background.
+"Mod+G" = { action = "spawn qs -c mzm-shell ipc call desktopWidgets toggle", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
