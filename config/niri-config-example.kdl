@@ -453,7 +453,8 @@ binds {
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
-
+// Toggle Desktop Widget Control editor (Super + G)
+Mod+G { spawn "qs" "-c" "mzm-shell" "ipc" "call" "desktopWidgets" "toggle"; }
     // ── mzm-shell ──
     Mod+Space hotkey-overlay-title="mzm-shell launcher" { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "search"; }
     Mod+A hotkey-overlay-title="mzm-shell quick settings" { spawn "qs" "-c" "mzm-shell" "ipc" "call" "mzm" "toggleQuick"; }
@@ -730,3 +731,18 @@ binds {
     // moving the mouse or pressing any other key.
     Mod+Shift+P { power-off-monitors; }
 }
+blur {
+    passes 3
+    offset 3
+    noise 0.02
+    saturation 1.4
+}
+
+// >>> mzm-shell managed: non-xray blur
+layer-rule {
+    match namespace="^mzm-shell:"
+    background-effect {
+        xray false
+    }
+}
+// <<< mzm-shell managed
