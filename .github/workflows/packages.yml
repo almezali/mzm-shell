@@ -22,8 +22,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref }}
 
       - name: Set release version
         id: release
@@ -69,7 +67,7 @@ jobs:
             CHECKED_OUT_SHA="$(git rev-parse HEAD)"
             if [[ "$TAG_COMMIT" != "$CHECKED_OUT_SHA" ]]; then
               echo "Tag $RELEASE_TAG points to $TAG_COMMIT, not checked-out commit $CHECKED_OUT_SHA." >&2
-              echo "Run this workflow from the tag or update the tag before rebuilding." >&2
+              echo "Choose the branch/commit that matches the existing tag." >&2
               exit 1
             fi
           fi
@@ -80,6 +78,51 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
           echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Create release tag
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/github-script@v7
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          TARGET_SHA: ${{ github.sha }}
+        with:
+          script: |
+            const tag = process.env.RELEASE_TAG;
+            const sha = process.env.TARGET_SHA;
+            const { owner, repo } = context.repo;
+
+            try {
+              await github.rest.git.createRef({
+                owner,
+                repo,
+                ref: `refs/tags/${tag}`,
+                sha
+              });
+              core.info(`Created tag ${tag} at ${sha}`);
+            } catch (error) {
+              if (error.status !== 422) throw error;
+
+              const existing = await github.rest.git.getRef({
+                owner,
+                repo,
+                ref: `tags/${tag}`
+              });
+
+              let existingSha = existing.data.object.sha;
+              if (existing.data.object.type === "tag") {
+                const annotated = await github.rest.git.getTag({
+                  owner,
+                  repo,
+                  tag_sha: existingSha
+                });
+                existingSha = annotated.data.object.sha;
+              }
+
+              if (existingSha !== sha) {
+                throw new Error(`Tag ${tag} already exists at ${existingSha}; refusing to move it to ${sha}.`);
+              }
+              core.info(`Tag ${tag} already points to the selected commit.`);
+            }
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
